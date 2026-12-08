@@ -22,9 +22,12 @@ public final class ReportDtos {
 
     public record PaymentRow(String mode, long invoices, BigDecimal sales) implements Serializable {}
 
+    public record StaffRow(String userId, String name, long invoices, long units, BigDecimal sales) implements Serializable {}
+
     public record SalesReport(String period, LocalDate from, LocalDate to, String bucket, String currency,
                               Summary summary, List<TrendPoint> trend, List<TopProduct> topProducts,
-                              List<TypeRow> byType, List<SizeRow> bySize, List<PaymentRow> byPayment) implements Serializable {}
+                              List<TypeRow> byType, List<SizeRow> bySize, List<PaymentRow> byPayment,
+                              List<StaffRow> byStaff) implements Serializable {}
 
     public record StockRow(String id, String sku, String name, String type, int stocked, int sold, int remaining,
                            boolean lowStock, int lowStockThreshold, Map<String, Integer> stock) implements Serializable {}

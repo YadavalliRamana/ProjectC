@@ -40,6 +40,7 @@ public class ProductController {
     public ProductView create(@Valid @RequestBody ProductRequest r) { return ProductView.of(service.create(r)); }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ProductView update(@PathVariable String id, @Valid @RequestBody ProductRequest r) {
         return ProductView.of(service.update(id, r));
     }
@@ -49,6 +50,7 @@ public class ProductController {
     public void delete(@PathVariable String id) { service.delete(id); }
 
     @PostMapping("/{id}/restock")
+    @PreAuthorize("hasRole('ADMIN')")
     public ProductView restock(@PathVariable String id, @Valid @RequestBody RestockRequest r) {
         return ProductView.of(service.restock(id, r));
     }
@@ -56,6 +58,7 @@ public class ProductController {
     @GetMapping("/{id}/movements")
     public List<MovementView> movements(@PathVariable String id) { return service.movements(id); }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping(value = "/bulk", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public BulkResult bulkUpload(@RequestParam("file") MultipartFile file,
                                  @RequestParam(defaultValue = "ADD") String mode) {
@@ -63,6 +66,7 @@ public class ProductController {
     }
 
     @GetMapping("/bulk/template")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<byte[]> template() {
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))

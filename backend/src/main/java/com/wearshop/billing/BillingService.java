@@ -177,13 +177,18 @@ public class BillingService {
     }
 
     public Invoice get(String id) {
-        return invoices.findByIdAndTenantId(id, Ctx.tenantId()).orElseThrow(() -> ApiException.notFound("Invoice not found"));
+        Invoice inv = invoices.findByIdAndTenantId(id, Ctx.tenantId()).orElseThrow(() -> ApiException.notFound("Invoice not found"));
+        // staff can only open bills they created themselves
+        if (Ctx.user().role() != com.wearshop.common.Role.ADMIN && !Ctx.user().userId().equals(inv.getCreatedById()))
+            throw ApiException.notFound("Invoice not found");
+        return inv;
     }
 
     public PageView<Invoice> list(String q, LocalDate from, LocalDate to, String status, int page, int size) {
         Tenant t = products.tenant();
         ZoneId zone = ZoneId.of(t.getTimezone());
         Criteria c = Criteria.where("tenantId").is(t.getId());
+        if (Ctx.user().role() != com.wearshop.common.Role.ADMIN) c.and("createdById").is(Ctx.user().userId());
         List<Criteria> all = new ArrayList<>();
         if (from != null || to != null) {
             Criteria d = Criteria.where("createdAt");

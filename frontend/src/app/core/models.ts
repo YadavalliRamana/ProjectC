@@ -52,6 +52,7 @@ export interface SalesReport {
   byType: { type: string; units: number; sales: number }[];
   bySize: { size: string; units: number }[];
   byPayment: { mode: string; invoices: number; sales: number }[];
+  byStaff: { userId: string; name: string; invoices: number; units: number; sales: number }[];
 }
 export interface StockRow {
   id: string; sku: string; name: string; type: string; stocked: number; sold: number; remaining: number;

@@ -32,7 +32,7 @@ public class Tenant {
     private String invoicePrefix = "INV";
     private String invoiceFooter = "Thank you for shopping with us!";
     private int defaultLowStockThreshold = 5;
-    private List<String> productTypes = new ArrayList<>(List.of("Pant", "Shirt", "T-Shirt"));
+    private List<String> productTypes = new ArrayList<>(List.of("Shirt", "T-Shirt", "Polo T-Shirt", "Pant", "Jeans", "Trousers", "Shorts", "Track Pants", "Innerwear", "Boxers", "Briefs", "Vests", "Hoodie", "Sweater", "Jacket", "Blazer", "Kurta", "Socks"));
     private FileRef logo;
     private FileRef proof;
     private boolean active = true;

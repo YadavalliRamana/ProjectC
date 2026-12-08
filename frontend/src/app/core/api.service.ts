@@ -72,6 +72,9 @@ export class ApiService {
   sales(q: { period: string; date?: string; from?: string; to?: string }) {
     return this.http.get<SalesReport>(`${this.b}/reports/sales`, { params: params(q) });
   }
+  mySales(q: { period: string; date?: string; from?: string; to?: string }) {
+    return this.http.get<SalesReport>(`${this.b}/reports/my-sales`, { params: params(q) });
+  }
   salesExport(q: { period: string; date?: string; from?: string; to?: string }) {
     return this.http.get(`${this.b}/reports/sales/export`, { params: params(q), responseType: 'blob' });
   }

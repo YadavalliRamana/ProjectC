@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 
-export interface Toast { id: number; kind: 'ok' | 'err'; text: string; }
+export interface Toast { id: number; kind: 'ok' | 'err'; text: string; ms: number; }
 
 @Injectable({ providedIn: 'root' })
 export class ToastService {
@@ -10,6 +10,7 @@ export class ToastService {
 
   ok(text: string) { this.push('ok', text); }
   err(e: unknown, fallback = 'Something went wrong') { this.push('err', ToastService.message(e, fallback)); }
+  dismiss(id: number) { this.toasts.update(t => t.filter(x => x.id !== id)); }
 
   static message(e: unknown, fallback = 'Something went wrong'): string {
     if (e instanceof HttpErrorResponse) {
@@ -24,7 +25,8 @@ export class ToastService {
 
   private push(kind: 'ok' | 'err', text: string) {
     const id = ++this.n;
-    this.toasts.update(t => [...t, { id, kind, text }]);
-    setTimeout(() => this.toasts.update(t => t.filter(x => x.id !== id)), kind === 'err' ? 6000 : 3000);
+    const ms = kind === 'err' ? 6000 : 3200;
+    this.toasts.update(t => [...t.slice(-3), { id, kind, text, ms }]);
+    setTimeout(() => this.dismiss(id), ms);
   }
 }

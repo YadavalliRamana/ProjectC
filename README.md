@@ -24,7 +24,7 @@ Note: Maven needs `JAVA_HOME` to point to JDK 21.
 
 ## What's inside
 * **Shop & users** – shop registration (profile, GST id, logo, business proof stored as bytes in MongoDB via GridFS), owner login, staff accounts.
-  Roles: **ADMIN** (everything) and **STAFF** (billing, invoices, inventory view/add/edit/restock; no reports, staff, settings, product delete, invoice cancel).
+  Roles: **ADMIN** (everything) and **STAFF** (billing, a personal sales dashboard with only their own bills, inventory view and add-new-item only; no edit/restock/bulk upload, invoice list, shop reports, staff, settings, product delete or invoice cancel). Admins see a per-staff sales breakdown on the dashboard.
 * **Inventory** – item type (Pant / Shirt / T-Shirt … editable in settings) and sizes XS–XXL with stock per size, sold counts, stock history.
   Add one by one or **bulk upload** (.xlsx/.csv, template provided, per-row error report, Add or Set mode).
   A size whose stock is at/below the item's threshold shows **red** in the UI (no notifications). Prices are on the item because billing needs them.

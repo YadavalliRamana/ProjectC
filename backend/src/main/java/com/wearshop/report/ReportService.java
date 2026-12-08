@@ -45,7 +45,10 @@ public class ReportService {
     }
 
     /** period: DAY | WEEK | MONTH | YEAR (relative to `date`, default today) | CUSTOM (from..to inclusive). */
-    public SalesReport sales(String period, LocalDate date, LocalDate from, LocalDate to) {
+    public SalesReport sales(String period, LocalDate date, LocalDate from, LocalDate to) { return sales(period, date, from, to, null); }
+
+    /** userId != null limits the report to bills created by that user (staff personal dashboard). */
+    public SalesReport sales(String period, LocalDate date, LocalDate from, LocalDate to, String userId) {
         Tenant t = tenant();
         ZoneId zone = ZoneId.of(t.getTimezone());
         String p = period == null ? "DAY" : period.toUpperCase();
@@ -64,7 +67,7 @@ public class ReportService {
             }
             default -> throw ApiException.badRequest("Unknown period");
         }
-        String key = "rpt:" + t.getId() + ":" + p + ":" + f + ":" + e;
+        String key = "rpt:" + t.getId() + ":" + p + ":" + f + ":" + e + (userId == null ? "" : ":u" + userId);
         SalesReport hit = cache.get(key);
         if (hit != null) return hit;
 
@@ -73,10 +76,16 @@ public class ReportService {
 
         Instant start = f.atStartOfDay(zone).toInstant();
         Instant end = e.plusDays(1).atStartOfDay(zone).toInstant();
-        List<Invoice> paid = mongo.find(new Query(Criteria.where("tenantId").is(t.getId())
-                .and("status").is(Invoice.Status.PAID).and("createdAt").gte(start).lt(end)), Invoice.class);
-        long cancelled = mongo.count(new Query(Criteria.where("tenantId").is(t.getId())
-                .and("status").is(Invoice.Status.CANCELLED).and("createdAt").gte(start).lt(end)), Invoice.class);
+        Criteria paidC = Criteria.where("tenantId").is(t.getId())
+                .and("status").is(Invoice.Status.PAID).and("createdAt").gte(start).lt(end);
+        Criteria cancC = Criteria.where("tenantId").is(t.getId())
+                .and("status").is(Invoice.Status.CANCELLED).and("createdAt").gte(start).lt(end);
+        if (userId != null) { paidC.and("createdById").is(userId); cancC.and("createdById").is(userId); }
+        List<Invoice> paid = mongo.find(new Query(paidC), Invoice.class);
+        long cancelled = mongo.count(new Query(cancC), Invoice.class);
+        Map<String, String> staffName = new HashMap<>();
+        Map<String, long[]> staffCount = new HashMap<>();
+        Map<String, BigDecimal> staffSales = new HashMap<>();
 
         // zero-filled buckets so charts have continuous axes
         LinkedHashMap<String, long[]> units = new LinkedHashMap<>();
@@ -112,6 +121,10 @@ public class ReportService {
             tax = tax.add(inv.getTaxAmount() == null ? BigDecimal.ZERO : inv.getTaxAmount());
             long[] u = units.get(b);
             if (u != null) { u[0] += invUnits; u[1] += 1; sales.merge(b, inv.getTotal(), BigDecimal::add); }
+            String sid = inv.getCreatedById() == null ? "-" : inv.getCreatedById();
+            staffName.putIfAbsent(sid, inv.getCreatedByName() == null ? "Unknown" : inv.getCreatedByName());
+            long[] sc = staffCount.computeIfAbsent(sid, k -> new long[2]); sc[0]++; sc[1] += invUnits;
+            staffSales.merge(sid, inv.getTotal(), BigDecimal::add);
             String mode = inv.getPaymentMode().name();
             payCount.computeIfAbsent(mode, k -> new long[1])[0]++;
             paySales.merge(mode, inv.getTotal(), BigDecimal::add);
@@ -139,7 +152,10 @@ public class ReportService {
                 : totalSales.divide(BigDecimal.valueOf(paid.size()), 2, java.math.RoundingMode.HALF_UP);
         SalesReport r = new SalesReport(p, f, e, bucket, t.getCurrency(),
                 new Summary(totalSales, paid.size(), unitsSold, avg, discount, tax, cancelled),
-                trend, top, byType, bySize, byPay);
+                trend, top, byType, bySize, byPay,
+                staffCount.entrySet().stream()
+                        .map(en -> new StaffRow(en.getKey(), staffName.get(en.getKey()), en.getValue()[0], en.getValue()[1], staffSales.get(en.getKey())))
+                        .sorted(Comparator.comparing(StaffRow::sales).reversed()).toList());
         cache.put(key, r, TTL);
         return r;
     }

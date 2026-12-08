@@ -27,6 +27,16 @@ public class ReportController {
         return reports.sales(period, date, from, to);
     }
 
+    /** Personal sales dashboard: any signed-in user, limited to bills they created. */
+    @GetMapping("/my-sales")
+    @PreAuthorize("isAuthenticated()")
+    public SalesReport mySales(@RequestParam(defaultValue = "DAY") String period,
+                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return reports.sales(period, date, from, to, com.wearshop.common.Ctx.user().userId());
+    }
+
     @GetMapping("/sales/export")
     public ResponseEntity<byte[]> exportSales(@RequestParam(defaultValue = "DAY") String period,
                                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
