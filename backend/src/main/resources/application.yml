@@ -1,0 +1,45 @@
+server:
+  port: 8080
+  error:
+    include-message: always
+
+spring:
+  application:
+    name: wearshop-backend
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/wearshop}
+      auto-index-creation: true
+      representation:
+        big-decimal: decimal128
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 7MB
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-me-please-change-me-please-change-me-0123456789}
+    access-ttl-minutes: ${JWT_ACCESS_TTL_MINUTES:30}
+    refresh-ttl-days: ${JWT_REFRESH_TTL_DAYS:7}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
+  limits:
+    max-login-attempts: 5
+    lock-minutes: 15
+    bulk-max-rows: 2000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

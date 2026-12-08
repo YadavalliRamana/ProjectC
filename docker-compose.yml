@@ -1,0 +1,35 @@
+# Two application services (backend, frontend) plus their data stores.
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on: [mongo, redis]
+    environment:
+      MONGO_URI: mongodb://mongo:27017/wearshop
+      REDIS_HOST: redis
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (at least 32 characters)}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "${WEB_PORT:-80}:80"
+
+volumes:
+  mongo-data:
+  redis-data:
